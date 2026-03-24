@@ -1,0 +1,101 @@
+CREATE TABLE IF NOT EXISTS admins (
+  id CHAR(36) PRIMARY KEY,
+  username VARCHAR(100) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS customers (
+  id CHAR(36) PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  phone VARCHAR(50) NOT NULL,
+  cpf VARCHAR(30) DEFAULT '',
+  password_hash VARCHAR(255) NOT NULL,
+  total_spent DECIMAL(10,2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS customer_addresses (
+  id CHAR(36) PRIMARY KEY,
+  customer_id CHAR(36) NOT NULL,
+  street VARCHAR(180) NOT NULL,
+  number VARCHAR(30) NOT NULL,
+  complement VARCHAR(120) DEFAULT '',
+  neighborhood VARCHAR(120) NOT NULL,
+  city VARCHAR(120) NOT NULL,
+  state VARCHAR(10) NOT NULL,
+  zip_code VARCHAR(20) NOT NULL,
+  is_default TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_customer_addresses_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS products (
+  id CHAR(36) PRIMARY KEY,
+  name VARCHAR(180) NOT NULL,
+  slug VARCHAR(220) NOT NULL UNIQUE,
+  sku VARCHAR(120) DEFAULT '',
+  short_description TEXT,
+  description LONGTEXT,
+  price DECIMAL(10,2) NOT NULL DEFAULT 0,
+  sale_price DECIMAL(10,2) NULL,
+  bundle_price DECIMAL(10,2) NULL,
+  category VARCHAR(120) NOT NULL,
+  product_type ENUM('roupa', 'sapato') NOT NULL DEFAULT 'sapato',
+  sizes_json JSON NOT NULL,
+  colors_json JSON NOT NULL,
+  images_json JSON NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  featured TINYINT(1) NOT NULL DEFAULT 0,
+  is_new TINYINT(1) NOT NULL DEFAULT 0,
+  on_sale TINYINT(1) NOT NULL DEFAULT 0,
+  best_seller TINYINT(1) NOT NULL DEFAULT 0,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  rating DECIMAL(3,2) NOT NULL DEFAULT 5,
+  review_count INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS coupons (
+  id CHAR(36) PRIMARY KEY,
+  code VARCHAR(60) NOT NULL UNIQUE,
+  type ENUM('percentage', 'fixed') NOT NULL,
+  value DECIMAL(10,2) NOT NULL DEFAULT 0,
+  min_value DECIMAL(10,2) NOT NULL DEFAULT 0,
+  max_uses INT NOT NULL DEFAULT 0,
+  used_count INT NOT NULL DEFAULT 0,
+  expires_at DATETIME NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id CHAR(36) PRIMARY KEY,
+  customer_id CHAR(36) NOT NULL,
+  items_json JSON NOT NULL,
+  status ENUM('pending', 'paid', 'processing', 'shipped', 'delivered', 'cancelled') NOT NULL DEFAULT 'pending',
+  total DECIMAL(10,2) NOT NULL DEFAULT 0,
+  subtotal DECIMAL(10,2) NOT NULL DEFAULT 0,
+  shipping DECIMAL(10,2) NOT NULL DEFAULT 0,
+  discount DECIMAL(10,2) NOT NULL DEFAULT 0,
+  coupon_code VARCHAR(60) NULL,
+  address_street VARCHAR(180) NOT NULL,
+  address_number VARCHAR(30) NOT NULL,
+  address_complement VARCHAR(120) DEFAULT '',
+  address_neighborhood VARCHAR(120) NOT NULL,
+  address_city VARCHAR(120) NOT NULL,
+  address_state VARCHAR(10) NOT NULL,
+  address_zip_code VARCHAR(20) NOT NULL,
+  payment_method VARCHAR(50) DEFAULT 'infinitepay',
+  payment_tag VARCHAR(100) DEFAULT '$autentica_fashion',
+  tracking_code VARCHAR(120) DEFAULT '',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
+);
